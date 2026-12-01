@@ -1,0 +1,30 @@
+# Full dataset (107 MB, over GitHub's 100 MB limit; contains copyrighted recipe text).
+# Only data/recipes_clean.csv and data/sample_100.csv are published.
+data/Glaze_of_glory_dataset.csv
+
+# Intermediate files the notebook writes into data/ when re-run
+data/eda_full_dataset.csv
+data/clean_recipe_dataset.csv
+data/exploded_ingredients.csv
+data/recipe_link.csv
+data/recipe_links.csv
+data/recipe_df.csv
+data/recipes_progress.csv
+data/undone*.csv
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Power BI / Office temp files
+~$*

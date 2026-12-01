@@ -1,0 +1,28 @@
+# Packages imported by notebooks/glaze_of_glory_analysis.ipynb.
+# The original notebook ran on Google Colab (spring 2026). The versions below were
+# used to re-run the hypothesis-testing and ML sections locally (Python 3.14, Dec 2026).
+
+# Analysis, statistics, ML
+pandas==3.1.2
+numpy==2.5.5
+scipy==1.18.1
+scikit-learn==1.9.1
+
+# Plotting
+matplotlib==3.11.2
+seaborn==0.13.2
+plotly==7.2.0
+statsmodels==0.15.0        # needed by plotly's trendline="ols" (title-length chart)
+
+# Scraping (only needed if you re-scrape; not needed to read the analysis)
+requests==2.34.2
+beautifulsoup4==4.15.0
+lxml==6.2.1
+
+# Semantic search ("Advanced ML" section). Not re-run locally; versions are the
+# latest available at the time of writing, not the ones used on Colab.
+sentence-transformers==6.3.0
+torch==2.15.0
+
+# To open the notebook
+jupyterlab==4.6.6
