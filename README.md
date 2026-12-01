@@ -127,7 +127,7 @@ jupyter lab notebooks/glaze_of_glory_analysis.ipynb
 
 There are two notebooks:
 
-- [`notebooks/Glaze_of_glory_code_original.ipynb`](notebooks/Glaze_of_glory_code_original.ipynb) is the notebook exactly as submitted, with Colab metadata and all outputs. GitHub's viewer may refuse to render it because its Colab widget metadata is non-standard.
+- [`notebooks/Glaze_of_glory_code_original.ipynb`](notebooks/Glaze_of_glory_code_original.ipynb) is the notebook as submitted, with all code and outputs unchanged. Only invalid Colab metadata (widget state and one stray output field) was removed so that it renders on GitHub.
 - [`notebooks/glaze_of_glory_analysis.ipynb`](notebooks/glaze_of_glory_analysis.ipynb) is a cleaned copy with the same code and outputs. The only changes: the Colab `!pip install` and `files.upload()` cells are replaced by comments, file paths point to `../data/`, the trailing empty cell and the Colab/widget metadata are removed, and invalid output metadata is fixed. The analysis logic is unchanged.
 
 What runs from the files in this repo:
