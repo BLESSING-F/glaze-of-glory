@@ -1,6 +1,6 @@
 # Glaze of Glory: what makes a recipe popular?
 
-An analysis of 10,000 recipes scraped from the Russian recipe site [eda.rambler.ru](https://eda.rambler.ru): cleaning, feature engineering, EDA, hypothesis tests, a calorie-prediction model, a semantic-search experiment and a Power BI dashboard.
+An analysis of 10,000 recipes scraped from the Russian recipe site [eda.rambler.ru](https://eda.rambler.ru): cleaning, feature engineering, EDA, hypothesis tests, a calorie-prediction model, a semantic-search experiment and a Power BI dashboard (available on request).
 
 ![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white)
@@ -106,14 +106,14 @@ The results were weak. These numbers come from the written report; the notebook'
 
 ## Power BI dashboard
 
-[`dashboard/Glaze_of_glory_dashboard.pbix`](dashboard/) has four pages built on the final dataset:
+The team also built a four-page Power BI dashboard on the final dataset:
 
 1. Overview: total recipes, average likes and saves, recipe counts and average likes by cuisine.
 2. Dish types: share of dish types and time-effort categories, recipes per dietary focus, average likes per dish type.
 3. Cuisine × dish type matrix, protein by dish type, duration by dish type, time effort by dish type.
 4. Dietary focus breakdown and a dietary focus × time effort matrix.
 
-You need [Power BI Desktop](https://powerbi.microsoft.com/desktop/) (Windows) to open it. GitHub can't preview `.pbix` files.
+The `.pbix` file isn't in this repository, because its data model includes the full recipe texts from eda.rambler.ru (see [Dataset](#dataset)). **It's available on request:** open an issue or contact the authors. You need [Power BI Desktop](https://powerbi.microsoft.com/desktop/) (Windows) to open it.
 
 ## How to run
 
@@ -157,8 +157,6 @@ glaze-of-glory/
 ├── notebooks/
 │   ├── Glaze_of_glory_code_original.ipynb
 │   └── glaze_of_glory_analysis.ipynb
-├── dashboard/
-│   └── Glaze_of_glory_dashboard.pbix
 ├── reports/
 │   ├── Glaze_of_glory_report.pdf          # 15-page written report
 │   └── Glaze_of_glory_presentation.pdf    # 10-slide presentation

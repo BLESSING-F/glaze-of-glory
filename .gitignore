@@ -28,3 +28,8 @@ Thumbs.db
 
 # Power BI / Office temp files
 ~$*
+
+# Power BI dashboard: its data model embeds the full copyrighted recipe text.
+# Available on request instead of published.
+dashboard/
+*.pbix
