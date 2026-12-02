@@ -170,10 +170,10 @@ Team project for a university data-analysis course at SDU, 2026.
 
 | Name | Role |
 |---|---|
-| Dana Beisbayeva | TODO |
-| Akmeiir Amirseit | TODO |
-| Fazilat Kholmirzayeva | TODO |
-| Feruza Shamshimetova | TODO |
+| Feruza Shamshimetova | Scraping, visualizations, insights |
+| Fazilat Kholmirzayeva | Data cleaning, exploratory data analysis (EDA) |
+| Akmeir Amirseit | Machine learning (ML) models |
+| Dana Beisbayaeva | Power BI visuals, report |
 
 ## License
 
