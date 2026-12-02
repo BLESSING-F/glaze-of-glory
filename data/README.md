@@ -2,8 +2,9 @@
 
 | File | Rows | Columns | Size | What it is |
 |---|---|---|---|---|
-| `recipes_clean.csv` | 10,000 | 27 | 12.6 MB | The final analysis dataset (`Glaze_of_glory_dataset.csv` from the notebook) **without** the `Text` and `Description` columns |
-| `sample_100.csv` | 100 | 27 | 0.1 MB | Random 100-row sample of `recipes_clean.csv` (`random_state=42`) for browsing on GitHub |
+| `sample_100.csv` | 100 | 27 | 0.1 MB | Random 100-row sample (`random_state=42`) of the full cleaned dataset |
+
+The full cleaned dataset, `recipes_clean.csv` (10,000 rows, 27 columns, 12.6 MB), is **not published**: the recipes were scraped from someone else's website. It is the final analysis dataset (`Glaze_of_glory_dataset.csv` from the notebook) without the `Text` and `Description` columns, and the column descriptions below apply to it and to the sample.
 
 **Source:** recipe pages on [eda.rambler.ru](https://eda.rambler.ru), scraped in spring 2026. Every row keeps its `Url`, so each recipe links back to the original page.
 

@@ -33,3 +33,6 @@ Thumbs.db
 # Available on request instead of published.
 dashboard/
 *.pbix
+
+# full scraped dataset: not published (recipes belong to eda.rambler.ru)
+data/recipes_clean.csv

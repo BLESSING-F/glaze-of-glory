@@ -11,7 +11,7 @@ An analysis of 10,000 recipes scraped from the Russian recipe site [eda.rambler.
 
 - **Italian recipes get more likes than Russian ones:** a mean of 56.17 vs. 41.25 likes, about 36% more (Welch t-test, p = 0.014; n = 826 Italian, 1,890 Russian).
 - **High-calorie recipes get more likes than low-calorie ones:** 37.41 vs. 29.32 likes, about 27% more (> 400 kcal vs. ≤ 200 kcal, Welch t-test, p = 0.003).
-- **Saves peak at about 7–8 ingredients** and fall off for longer ingredient lists.
+- **Saves peak at about 7 ingredients** (1,038 saves on average, 975 recipes) and fall off for longer ingredient lists.
 - **Short titles get saved more often than long, descriptive ones.** This comes from a scatter plot with an OLS trendline; the project didn't quantify the effect size.
 - **Breakfasts and drinks are the most "controversial" dish types**, with the highest dislikes-per-like ratio (≈ 0.15 and ≈ 0.14, vs. ≈ 0.10 for risotto; only recipes with > 100 likes).
 - **Low-calorie recipes are the quickest to make:** 37% of them are "Express" (≤ 20 min), vs. 15% of high-carb recipes.
@@ -23,7 +23,9 @@ An analysis of 10,000 recipes scraped from the Russian recipe site [eda.rambler.
 *Recipe counts by nutrition category and preparation time. Low-calorie recipes lean toward "Express"; high-carb recipes toward "Standard" and "Time-Consuming".*
 
 ![Line chart of average saves by number of ingredients](images/saves_vs_ingredient_count.png)
-*Average saves by number of ingredients. The peak is at about 7 ingredients. The spike at 35 rests on very few recipes (see the confidence band).*
+*Average saves by number of ingredients, one point per recipe. The peak is at 7 ingredients. Few recipes have more than 25 ingredients, so the right side is noisy (see the confidence band).*
+
+**Corrected:** this chart used to group recipes by name, so recipes that share a name had their ingredient counts added together, which made a false spike at 35 ingredients; it now counts each recipe once, by its URL (cell 85 of the analysis notebook).
 
 ![Bar chart of dislikes per like by dish type](images/controversial_dish_types.png)
 *Average dislikes per like by dish type (recipes with more than 100 likes). Bar colour is average cooking time; labels show average ingredient count.*
@@ -41,7 +43,7 @@ All 17 figures saved in the notebook are in [`images/`](images/). The Plotly cha
 - **Source:** public recipe pages on eda.rambler.ru, scraped in spring 2026.
 - **How it was scraped:** Requests + BeautifulSoup collected recipe links from the category listing pages. Then each recipe page was downloaded, and the recipe data was read from the JSON embedded in the page source, because most fields weren't in the HTML itself. No API was used.
 - **Size:** 10,000 recipes. The raw scrape had 15 columns. The final dataset has 29 columns after feature engineering.
-- **What's in this repo:** [`data/recipes_clean.csv`](data/recipes_clean.csv) (all 10,000 rows, 27 columns, 12.6 MB) and [`data/sample_100.csv`](data/sample_100.csv). Column descriptions are in [`data/README.md`](data/README.md).
+- **What's in this repo:** [`data/sample_100.csv`](data/sample_100.csv), a random sample of 100 recipes with all 27 shared columns. The full cleaned dataset (`recipes_clean.csv`: 10,000 rows, 27 columns, 12.6 MB) is not published, because the recipes come from someone else's website. The scraper code is in the notebooks, and column descriptions are in [`data/README.md`](data/README.md).
 - **What was left out on purpose:** the `Text` (full cooking instructions) and `Description` columns. They are copyrighted text from eda.rambler.ru, and they made up most of the original 107 MB file, which is over GitHub's 100 MB file limit. Each row keeps its `Url`, so the full recipe is one click away.
 
 The recipe content belongs to eda.rambler.ru. This repository republishes only facts (nutrition values, counts, categories, ingredient lists) and links, for educational purposes.
@@ -128,7 +130,7 @@ jupyter lab notebooks/glaze_of_glory_analysis.ipynb
 There are two notebooks:
 
 - [`notebooks/Glaze_of_glory_code_original.ipynb`](notebooks/Glaze_of_glory_code_original.ipynb) is the notebook as submitted, with all code and outputs unchanged. Only invalid Colab metadata (widget state and one stray output field) was removed so that it renders on GitHub.
-- [`notebooks/glaze_of_glory_analysis.ipynb`](notebooks/glaze_of_glory_analysis.ipynb) is a cleaned copy with the same code and outputs. The only changes: the Colab `!pip install` and `files.upload()` cells are replaced by comments, file paths point to `../data/`, the trailing empty cell and the Colab/widget metadata are removed, and invalid output metadata is fixed. The analysis logic is unchanged.
+- [`notebooks/glaze_of_glory_analysis.ipynb`](notebooks/glaze_of_glory_analysis.ipynb) is a cleaned copy with the same code and outputs. The only changes: the Colab `!pip install` and `files.upload()` cells are replaced by comments, file paths point to `../data/`, the trailing empty cell and the Colab/widget metadata are removed, and invalid output metadata is fixed. The analysis logic is unchanged, except for the ingredient-count chart in cell 85 (see Figures).
 
 What runs from the files in this repo:
 
@@ -136,9 +138,9 @@ What runs from the files in this repo:
 |---|---|---|
 | Scraping (cells 0–19) | No, and please don't | Needs intermediate link files that aren't included, and would hit eda.rambler.ru. |
 | Cleaning and feature engineering (cells 21–63) | No | Needs the raw scrape (`eda_full_dataset.csv`) and `recipe_links.csv`. |
-| EDA and visual questions (cells 64–103) | Partly | Cells reading `recipes_clean.csv` run. The ingredient charts (cells 79, 85, 88, 96, 99) need `exploded_ingredients.csv` / `df_exploded` from the feature-engineering section. Cell 99 also expects a `Dish_Type` column that the saved code doesn't add to that table, so it wouldn't run unchanged even with the full pipeline. |
-| Hypothesis tests (cells 104–115) | Yes | Reproduces the same statistics. |
-| Calorie model (cells 116–119) | Yes | Reproduced R² = 0.96 and RMSE = 55.56 kcal (55.60 in the saved output; the small difference is probably due to library versions). |
+| EDA and visual questions (cells 64–103) | Partly | Cells reading `recipes_clean.csv` (including cell 85) run with the full dataset, which isn't published; with `sample_100.csv` the code runs but the numbers differ. The other ingredient charts (cells 79, 88, 96, 99) need `exploded_ingredients.csv` / `df_exploded` from the feature-engineering section. Cell 99 also expects a `Dish_Type` column that the saved code doesn't add to that table, so it wouldn't run unchanged even with the full pipeline. |
+| Hypothesis tests (cells 104–115) | With the full dataset | Reproduces the same statistics. |
+| Calorie model (cells 116–119) | With the full dataset | Reproduced R² = 0.96 and RMSE = 55.56 kcal (55.60 in the saved output; the small difference is probably due to library versions). |
 | Semantic search (cell 121) | No | Embeds the `Text` column, which isn't published. |
 
 Run cells 22–24 or 42 (imports only) first if you start from the EDA section.
@@ -152,8 +154,7 @@ glaze-of-glory/
 ├── requirements.txt
 ├── data/
 │   ├── README.md                 # data dictionary
-│   ├── recipes_clean.csv         # 10,000 recipes, no Text/Description
-│   └── sample_100.csv
+│   └── sample_100.csv            # 100-recipe sample (the full dataset isn't published)
 ├── notebooks/
 │   ├── Glaze_of_glory_code_original.ipynb
 │   └── glaze_of_glory_analysis.ipynb
