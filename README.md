@@ -7,7 +7,45 @@ An analysis of 10,000 recipes scraped from the Russian recipe site [eda.rambler.
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
 ![Power BI](https://img.shields.io/badge/Power%20BI-F2C811?logo=powerbi&logoColor=black)
 
-## Key findings
+## Question
+
+What makes a recipe popular on a large Russian recipe website? We looked at likes and saves and asked how they relate to the cuisine, the calories, the number of ingredients and the cooking time. We also asked whether calories can be predicted from protein, fat and carbs.
+
+## Data
+
+- **Source:** public recipe pages on eda.rambler.ru, scraped in spring 2026.
+- **How it was scraped:** Requests + BeautifulSoup collected recipe links from the category listing pages. Then each recipe page was downloaded, and the recipe data was read from the JSON embedded in the page source, because most fields weren't in the HTML itself. No API was used.
+- **One row is:** one recipe.
+- **Size:** 10,000 recipes. The raw scrape had 15 columns. The final dataset has 29 columns after feature engineering.
+- **What's in this repo:** [`data/sample_100.csv`](data/sample_100.csv), a random sample of 100 recipes with all 27 shared columns. The full cleaned dataset (`recipes_clean.csv`: 10,000 rows, 27 columns, 12.6 MB) is not published, because the recipes come from someone else's website. The scraper code is in the notebooks, and column descriptions are in [`data/README.md`](data/README.md).
+- **What was left out on purpose:** the `Text` (full cooking instructions) and `Description` columns. They are copyrighted text from eda.rambler.ru, and they made up most of the original 107 MB file, which is over GitHub's 100 MB file limit. Each row keeps its `Url`, so the full recipe is one click away.
+
+The recipe content belongs to eda.rambler.ru. This repository republishes only facts (nutrition values, counts, categories, ingredient lists) and links, for educational purposes.
+
+## Method
+
+All steps are in one notebook, originally run in Google Colab.
+
+1. **Scraping:** collect recipe links from listing pages, then parse the JSON embedded in each recipe page.
+2. **Cleaning:** remove duplicates. Fill missing `Cuisine` with "Неизвестно" (Unknown) and missing descriptions with the first sentences of the recipe text. Check outliers with box plots. Hand-correct 8 recipes with broken scraped data. Recipes over 1,600 kcal are treated as whole-dish totals, so their nutrition values are divided by the number of portions.
+3. **Feature engineering:** `Dietary_Focus` (Low Calorie / High Protein / High Carbs / High Fat / Balanced), `Dish_Type` (parsed from the URL and translated), `calories_per_portion`, `Time_Effort` (Express / Standard / Time-Consuming), an exploded one-row-per-ingredient table, label-encoded cuisine, and standardized numeric columns.
+4. **EDA and seven visual questions:** the "Quick & Healthy" paradox, ingredient count vs. saves, top ingredients, most-loved dish types, calorie-multiplier ingredients, most controversial recipes, and nutritional categories.
+5. **Hypothesis testing:** two Welch t-tests and one Spearman correlation.
+6. **ML:** a Random Forest regressor that predicts calories from protein, fat and carbs.
+7. **Semantic search:** recipe search with `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` embeddings and cosine similarity.
+
+**Terms:** EDA (exploratory data analysis) means describing the data with tables and charts before testing anything. A Welch t-test checks whether two group averages differ by more than chance, without assuming both groups vary equally. A Spearman correlation measures how strongly two things rise or fall together, using ranks. A Random Forest is many decision trees whose predictions are averaged; R² is the share of the variation in calories that the model explains.
+
+## Main result
+
+Recipes with about 7 ingredients get saved the most: 1,038 saves on average, and fewer for shorter and much longer ingredient lists. Likes also depend on the cuisine and on calories: Italian recipes get about 36% more likes than Russian ones (p = 0.014), and recipes over 400 kcal get about 27% more likes than those of 200 kcal or less (p = 0.003).
+
+![Average saves by number of ingredients](images/key_plot.png)
+*Average saves by number of ingredients, one point per recipe, with a 95% confidence interval. Few recipes have more than 25 ingredients, so the right side is noisy.*
+
+**Corrected:** this chart used to group recipes by name, so recipes that share a name had their ingredient counts added together, which made a false spike at 35 ingredients; it now counts each recipe once, by its URL (cell 85 of the analysis notebook).
+
+### All key findings
 
 - **Italian recipes get more likes than Russian ones:** a mean of 56.17 vs. 41.25 likes, about 36% more (Welch t-test, p = 0.014; n = 826 Italian, 1,890 Russian).
 - **High-calorie recipes get more likes than low-calorie ones:** 37.41 vs. 29.32 likes, about 27% more (> 400 kcal vs. ≤ 200 kcal, Welch t-test, p = 0.003).
@@ -17,15 +55,14 @@ An analysis of 10,000 recipes scraped from the Russian recipe site [eda.rambler.
 - **Low-calorie recipes are the quickest to make:** 37% of them are "Express" (≤ 20 min), vs. 15% of high-carb recipes.
 - **Calories can be predicted from macros:** a Random Forest on protein, fat and carbs reaches R² = 0.96 (RMSE 55.6 kcal), with fat as the main driver. This is expected; see [Limitations](#limitations).
 
-## Figures
+## What I learned
+
+Most recipe fields were not in the page HTML but in JSON hidden in the page source, so now I read the source before writing a scraper. I also learned to check what a grouping key really means: grouping by recipe name merged different recipes and made a false spike in a chart, so now I group by a unique ID such as the URL.
+
+## More figures
 
 ![Heatmap of recipe counts by Dietary_Focus and Time_Effort](images/quick_healthy_heatmap.png)
 *Recipe counts by nutrition category and preparation time. Low-calorie recipes lean toward "Express"; high-carb recipes toward "Standard" and "Time-Consuming".*
-
-![Line chart of average saves by number of ingredients](images/saves_vs_ingredient_count.png)
-*Average saves by number of ingredients, one point per recipe. The peak is at 7 ingredients. Few recipes have more than 25 ingredients, so the right side is noisy (see the confidence band).*
-
-**Corrected:** this chart used to group recipes by name, so recipes that share a name had their ingredient counts added together, which made a false spike at 35 ingredients; it now counts each recipe once, by its URL (cell 85 of the analysis notebook).
 
 ![Bar chart of dislikes per like by dish type](images/controversial_dish_types.png)
 *Average dislikes per like by dish type (recipes with more than 100 likes). Bar colour is average cooking time; labels show average ingredient count.*
@@ -38,29 +75,7 @@ An analysis of 10,000 recipes scraped from the Russian recipe site [eda.rambler.
 
 All 17 figures saved in the notebook are in [`images/`](images/). The Plotly charts (title length vs. saves, the dish-type scatter, the nutrition-category pie) had no saved static images and are only visible when the notebook is run.
 
-## Dataset
-
-- **Source:** public recipe pages on eda.rambler.ru, scraped in spring 2026.
-- **How it was scraped:** Requests + BeautifulSoup collected recipe links from the category listing pages. Then each recipe page was downloaded, and the recipe data was read from the JSON embedded in the page source, because most fields weren't in the HTML itself. No API was used.
-- **Size:** 10,000 recipes. The raw scrape had 15 columns. The final dataset has 29 columns after feature engineering.
-- **What's in this repo:** [`data/sample_100.csv`](data/sample_100.csv), a random sample of 100 recipes with all 27 shared columns. The full cleaned dataset (`recipes_clean.csv`: 10,000 rows, 27 columns, 12.6 MB) is not published, because the recipes come from someone else's website. The scraper code is in the notebooks, and column descriptions are in [`data/README.md`](data/README.md).
-- **What was left out on purpose:** the `Text` (full cooking instructions) and `Description` columns. They are copyrighted text from eda.rambler.ru, and they made up most of the original 107 MB file, which is over GitHub's 100 MB file limit. Each row keeps its `Url`, so the full recipe is one click away.
-
-The recipe content belongs to eda.rambler.ru. This repository republishes only facts (nutrition values, counts, categories, ingredient lists) and links, for educational purposes.
-
-## Methodology
-
-All steps are in one notebook, originally run in Google Colab.
-
-1. **Scraping:** collect recipe links from listing pages, then parse the JSON embedded in each recipe page.
-2. **Cleaning:** remove duplicates. Fill missing `Cuisine` with "Неизвестно" (Unknown) and missing descriptions with the first sentences of the recipe text. Check outliers with box plots. Hand-correct 8 recipes with broken scraped data. Recipes over 1,600 kcal are treated as whole-dish totals, so their nutrition values are divided by the number of portions.
-3. **Feature engineering:** `Dietary_Focus` (Low Calorie / High Protein / High Carbs / High Fat / Balanced), `Dish_Type` (parsed from the URL and translated), `calories_per_portion`, `Time_Effort` (Express / Standard / Time-Consuming), an exploded one-row-per-ingredient table, label-encoded cuisine, and standardized numeric columns.
-4. **EDA and seven visual questions:** the "Quick & Healthy" paradox, ingredient count vs. saves, top ingredients, most-loved dish types, calorie-multiplier ingredients, most controversial recipes, and nutritional categories.
-5. **Hypothesis testing:** two Welch t-tests and one Spearman correlation.
-6. **ML:** a Random Forest regressor that predicts calories from protein, fat and carbs.
-7. **Semantic search:** recipe search with `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2` embeddings and cosine similarity.
-
-## Results
+## Detailed results
 
 ### Hypothesis tests (α = 0.05)
 
@@ -115,7 +130,7 @@ The team also built a four-page Power BI dashboard on the final dataset:
 3. Cuisine × dish type matrix, protein by dish type, duration by dish type, time effort by dish type.
 4. Dietary focus breakdown and a dietary focus × time effort matrix.
 
-The `.pbix` file isn't in this repository, because its data model includes the full recipe texts from eda.rambler.ru (see [Dataset](#dataset)). **It's available on request:** open an issue or contact the authors. You need [Power BI Desktop](https://powerbi.microsoft.com/desktop/) (Windows) to open it.
+The `.pbix` file isn't in this repository, because its data model includes the full recipe texts from eda.rambler.ru (see [Data](#data)). **It's available on request:** open an issue or contact the authors. You need [Power BI Desktop](https://powerbi.microsoft.com/desktop/) (Windows) to open it.
 
 ## How to run
 
